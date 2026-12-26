@@ -57,10 +57,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install Python build/test tools
         run: python -m pip install --upgrade pip "maturin>=1.7,<2.0" "numpy>=1.26" "pytest>=8.0"
-      - name: Clippy, build extension & run pytest
+      - name: Clippy, build wheel & run pytest
         run: |
           cargo clippy -p tessel-python --all-targets -- -D warnings
-          maturin develop --manifest-path bindings/python/Cargo.toml --release
+          maturin build --manifest-path bindings/python/Cargo.toml --release --out dist
+          python -m pip install --find-links dist --no-index --no-deps --force-reinstall tessel-rs
           pytest -v bindings/python/tests
           python examples/quickstart.py
 
@@ -86,9 +87,10 @@ jobs:
       - name: Build Node & Web WASM bundles
         working-directory: bindings/js
         run: npm run build
-      - name: Build Python extension & generate cross-language parity fixture
+      - name: Build Python wheel & generate cross-language parity fixture
         run: |
-          maturin develop --manifest-path bindings/python/Cargo.toml --release
+          maturin build --manifest-path bindings/python/Cargo.toml --release --out dist
+          python -m pip install --find-links dist --no-index --no-deps --force-reinstall tessel-rs
           python - <<'PY'
           import json, os, numpy as np, tessel
           os.makedirs("/tmp/tessel_parity", exist_ok=True)
