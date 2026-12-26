@@ -1,6 +1,6 @@
 {
   "name": "tessel-rs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fast, compact WebAssembly vector search index (tessel M4 — 2-level spherical pyramid + cross-parent seam graph).",
   "type": "module",
   "license": "MIT",
