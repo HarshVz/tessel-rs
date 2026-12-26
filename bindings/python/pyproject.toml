@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "tessel-rs"
-version = "0.1.1"
+version = "0.1.2"
 description = "Fast, compact Rust M4 vector search index (2-level spherical pyramid + cross-parent seam graph)."
 readme = "README.md"
 requires-python = ">=3.10"
