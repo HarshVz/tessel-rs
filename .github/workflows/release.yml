@@ -86,6 +86,7 @@ jobs:
   publish-npm:
     name: Build & Publish tessel-rs (npm)
     runs-on: ubuntu-latest
+    environment: npm
     permissions:
       contents: read
       id-token: write
@@ -112,6 +113,7 @@ jobs:
   publish-crates:
     name: Publish tessel-rs (crates.io)
     runs-on: ubuntu-latest
+    environment: crates
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.100.1

@@ -46,3 +46,8 @@ assert_eq!(stats.n_docs, n_docs);
 | Feature | Default | Description |
 |---|---|---|
 | `mmap` | off | Enables `Index::load(path, true)` memory-mapped reads via `memmap2`. |
+
+## Benchmarks & Format
+
+- **Benchmarks (SIFT-1M, SIFT-200k, SIMD microbenchmarks, ablations):** https://github.com/HarshVz/tessel-rs/blob/main/docs/BENCHMARKS.md
+- **`.tssl` v1 Binary Format Spec:** https://github.com/HarshVz/tessel-rs/blob/main/docs/FORMAT.md
