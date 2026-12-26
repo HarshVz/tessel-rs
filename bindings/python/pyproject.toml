@@ -1,0 +1,39 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "tessel-rs"
+version = "0.1.0"
+description = "Fast, compact Rust M4 vector search index (2-level spherical pyramid + cross-parent seam graph)."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "HarshVz" }]
+keywords = ["vector-search", "ann", "nearest-neighbors", "simd", "rust", "numpy"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://github.com/HarshVz/tessel-rs"
+Repository = "https://github.com/HarshVz/tessel-rs"
+Issues = "https://github.com/HarshVz/tessel-rs/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "tessel._tessel"
+features = ["pyo3/extension-module"]

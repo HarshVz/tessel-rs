@@ -1,0 +1,18 @@
+[package]
+name = "tessel-python"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "_tessel"
+crate-type = ["cdylib"]
+
+[dependencies]
+tessel-rs = { path = "../../crates/tessel-rs", features = ["mmap"] }
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py310"] }
+numpy = "0.23"

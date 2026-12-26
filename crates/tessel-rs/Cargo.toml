@@ -1,0 +1,19 @@
+[package]
+name = "tessel-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Fast, compact Rust M4 vector search engine (2-level spherical pyramid + cross-parent seam graph)."
+readme = "README.md"
+keywords = ["vector-search", "ann", "nearest-neighbors", "simd", "quantization"]
+categories = ["algorithms", "data-structures", "science"]
+
+[features]
+default = []
+mmap = ["dep:memmap2"]
+
+[dependencies]
+memmap2 = { version = "0.9", optional = true }

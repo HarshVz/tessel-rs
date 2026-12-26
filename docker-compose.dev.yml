@@ -1,0 +1,21 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: tessel-dev:latest
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - tessel-cargo-cache:/cache/cargo
+      - tessel-target-cache:/cache/target
+    environment:
+      CARGO_HOME: /cache/cargo
+      CARGO_TARGET_DIR: /cache/target
+      CARGO_BUILD_JOBS: "2"
+    stdin_open: true
+    tty: true
+
+volumes:
+  tessel-cargo-cache:
+  tessel-target-cache:

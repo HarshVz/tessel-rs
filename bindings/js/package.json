@@ -1,0 +1,55 @@
+{
+  "name": "tessel-rs",
+  "version": "0.1.0",
+  "description": "Fast, compact WebAssembly vector search index (tessel M4 — 2-level spherical pyramid + cross-parent seam graph).",
+  "type": "module",
+  "license": "MIT",
+  "author": "HarshVz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HarshVz/tessel-rs.git",
+    "directory": "bindings/js"
+  },
+  "homepage": "https://github.com/HarshVz/tessel-rs#readme",
+  "bugs": {
+    "url": "https://github.com/HarshVz/tessel-rs/issues"
+  },
+  "keywords": [
+    "vector-search",
+    "ann",
+    "nearest-neighbors",
+    "wasm",
+    "webassembly",
+    "embeddings",
+    "quantization"
+  ],
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./pkg-node/tessel_js.d.ts",
+        "default": "./pkg-node/tessel_js.js"
+      },
+      "browser": {
+        "types": "./pkg-web/tessel_js.d.ts",
+        "default": "./pkg-web/tessel_js.js"
+      },
+      "default": {
+        "types": "./pkg-web/tessel_js.d.ts",
+        "default": "./pkg-web/tessel_js.js"
+      }
+    }
+  },
+  "main": "./pkg-node/tessel_js.js",
+  "module": "./pkg-web/tessel_js.js",
+  "types": "./pkg-web/tessel_js.d.ts",
+  "files": [
+    "pkg-node/",
+    "pkg-web/"
+  ],
+  "scripts": {
+    "build:node": "wasm-pack build --target nodejs --out-dir pkg-node --release",
+    "build:web": "wasm-pack build --target web --out-dir pkg-web --release",
+    "build": "npm run build:node && npm run build:web",
+    "test": "node --test tests/tessel.test.mjs"
+  }
+}

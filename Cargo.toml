@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tessel-rs",
+    "bindings/python",
+    "bindings/js",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.89"
+authors = ["HarshVz"]
+repository = "https://github.com/HarshVz/tessel-rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

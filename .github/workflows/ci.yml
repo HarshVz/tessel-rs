@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust Core (fmt, clippy, test, doc, wasm32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy (tessel-rs & tessel-js)
+        run: |
+          cargo clippy -p tessel-rs --all-targets --all-features -- -D warnings
+          cargo clippy -p tessel-js --target wasm32-unknown-unknown -- -D warnings
+      - name: Test tessel-rs (default & mmap)
+        run: |
+          cargo test -p tessel-rs
+          cargo test -p tessel-rs --all-features
+          cargo test --doc -p tessel-rs
+      - name: Run Rust quickstart example
+        run: cargo run -p tessel-rs --example quickstart --release
+      - name: Build rustdoc
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc -p tessel-rs --all-features --no-deps
+      - name: Verify crates.io package dry-run
+        run: cargo package -p tessel-rs --allow-dirty --list
+
+  python:
+    name: Python (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Python build/test tools
+        run: python -m pip install --upgrade pip "maturin>=1.7,<2.0" "numpy>=1.26" "pytest>=8.0"
+      - name: Clippy, build extension & run pytest
+        run: |
+          cargo clippy -p tessel-python --all-targets -- -D warnings
+          maturin develop --manifest-path bindings/python/Cargo.toml --release
+          pytest -v bindings/python/tests
+          python examples/quickstart.py
+
+  wasm:
+    name: JS/WASM + Python->WASM Parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-pack & Python tools
+        run: |
+          curl -LsSf https://drager.github.io/wasm-pack/installer/init.sh | sh
+          python -m pip install --upgrade pip "maturin>=1.7,<2.0" "numpy>=1.26"
+      - name: Build Node & Web WASM bundles
+        working-directory: bindings/js
+        run: npm run build
+      - name: Build Python extension & generate cross-language parity fixture
+        run: |
+          maturin develop --manifest-path bindings/python/Cargo.toml --release
+          python - <<'PY'
+          import json, os, numpy as np, tessel
+          os.makedirs("/tmp/tessel_parity", exist_ok=True)
+          rng = np.random.default_rng(123)
+          n_docs, dims, n_q = 600, 64, 8
+          centers = rng.standard_normal((16, dims), dtype=np.float32)
+          vecs = centers[rng.integers(0, 16, size=n_docs)] + 0.35 * rng.standard_normal((n_docs, dims), dtype=np.float32)
+          vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+          vecs = np.ascontiguousarray(vecs, dtype=np.float32)
+          queries = vecs[rng.integers(0, n_docs, size=n_q)] + 0.12 * rng.standard_normal((n_q, dims), dtype=np.float32)
+          queries /= np.linalg.norm(queries, axis=1, keepdims=True)
+          queries = np.ascontiguousarray(queries, dtype=np.float32)
+          cases = []
+          for dtype in ("f32", "u8"):
+              p = f"/tmp/tessel_parity/py_{dtype}.tssl"
+              tessel.build(vecs, p, parents=8, children=8, seam_m=8, rep_budget=0.15, quantize=dtype, iters=10, seed=123)
+              idx = tessel.Index.load(p)
+              q_cases = []
+              for qi in range(n_q):
+                  ids, scores = idx.search(queries[qi], k=10, w=14, k1=4, hops=1)
+                  q_cases.append({"query": queries[qi].tolist(), "k": 10, "w": 14, "k1": 4, "hops": 1, "expected_ids": ids.tolist(), "expected_scores": scores.tolist()})
+              cases.append({"dtype": dtype, "tssl_path": p, "n_docs": n_docs, "dims": dims, "queries": q_cases})
+          with open("/tmp/tessel_parity/fixture.json", "w") as f:
+              json.dump({"cases": cases}, f)
+          PY
+      - name: Run Node tests (with Python->WASM parity) & quickstart
+        env:
+          TESSEL_PARITY_FIXTURE: /tmp/tessel_parity/fixture.json
+        run: |
+          node --test bindings/js/tests/tessel.test.mjs
+          node examples/quickstart.mjs
