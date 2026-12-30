@@ -2,12 +2,13 @@
 
 All numbers in this report are generated directly from the single-threaded benchmark CSVs in [`benchmarks/data/`](../benchmarks/data/) by [`benchmarks/plot_benchmarks.py`](../benchmarks/plot_benchmarks.py). No Rust algorithm or SIMD code was modified during documentation.
 
-> **Important:** Raw latencies (`µs`) come from three different GitHub Actions runner CPUs (`EPYC 7763`, `EPYC 9V74`, and `Xeon 6973P-C`) with different SIMD tiers and L3 cache sizes. Never compare absolute latencies across separate sections—compare engines only within the same section/machine.
+> **Important:** Raw latencies (`µs`) come from four different CPUs (`EPYC 7763`, `EPYC 9V74`, `EPYC 9V45`, and `Xeon 6973P-C`) with different SIMD tiers, L3 cache sizes, and timing conventions (single-query `p50` vs. 500-query batch average). Never compare absolute latencies across separate sections—compare engines only within the same section/machine.
 
 ---
 
 ## 1. TL;DR
 
+- **50K independent sweep (`tessel-rs 0.1.3`, `EPYC 9V45`, batched 500 queries):** At `90%` `Recall@10`, `tessel_m4 (u8)` took **`11.81 µs/q`** vs. **`16.24 µs/q`** for full-precision `FAISS HNSW16 Flat (f32)` (~27% faster) and **`11.52 µs/q`** for `FAISS HNSW16 SQ8` (essentially tied, within pass-to-pass variation).
 - **Compact, fast-building SQ8 IVF tier:** On SIFT-1M (`1,000,000 × 128D`, pure DRAM, AVX2-only), `tessel_m4 (u8)` is **1.7×–1.9× faster** than `FAISS IVF-SQ8` at matched recall (`0.85–0.95`), builds in `62.8s` single-threaded (**full 1M clustering**, vs. `362.3s–367.4s` for HNSW graphs), and matches `FAISS HNSW-SQ8` through `R@10 = 0.90` at **~half the serialized size** (`154.1 MB` vs. `272.3 MB`).
 - **#1 memory efficiency (`QPS / MB`) through `R@10 = 0.95`:** At both `200k` and `1M`, `tessel_m4 (u8)` leads every valid engine on throughput per serialized megabyte through `0.95` recall (`34.3 QPS/MB` vs. `22.4` for `FAISS IVF-SQ8` and `22.2` for `FAISS HNSW-SQ8` at SIFT-1M `R@10 = 0.95`).
 - **L3 cache crossover explains the `200k` vs. `1M` gap:** On SIFT-200k (`32 MiB` L3), `tessel_m4 (u8)` (`27.3–31.5 MB`) and `FAISS IVF-SQ8` (`27.7–28.3 MB`) fit inside L3 while HNSW/ScaNN spill into DRAM—so `tessel_m4 (u8)` beats `FAISS HNSW-SQ8` on raw latency (`49.7 µs` vs. `65.2 µs` at `0.95`). At SIFT-1M (`134–154 MB`), *every* engine spills to DRAM and HNSW catches up around `0.935–0.95`.
@@ -120,7 +121,30 @@ Because `tessel_m4 (u8)` fits inside the `32 MiB` L3 cache (`31.23 MB`), it is *
 
 ---
 
-## 5. Internal Ablations & Engineering Notes (`ed9b1cb`)
+## 5. SIFT-50k Independent Batched Sweep (`AMD EPYC 9V45`, `tessel-rs 0.1.3` — 30 Dec 2026)
+
+| Property | Value |
+|---|---|
+| Dataset & Ground Truth | First `50,000` base vectors + `500` queries from SIFT1M (`128D`), L2-normalized, exact recomputed inner-product top-10 GT |
+| CPU & Execution | `AMD EPYC 9V45`, single CPU thread (affinity pinned), warmed up, execution order shuffled across passes |
+| Software Versions | `tessel-rs 0.1.3`, `faiss-cpu 1.16.1`, `Python 3.12`, `NumPy 2.3.5` |
+| Timing Convention | **All engines timed identically on batches of 500 queries** (`median of 5 batch times ÷ 500`, `µs / query`) |
+| Sweep Size | `352` raw rows (`312` Tessel configurations, `20` per FAISS HNSW variant) |
+
+### Log-Miss Interpolated Matched-Recall Table (`µs / query`, batch average)
+
+| Engine / Precision | `85%` | `90%` | `93.5%` | `95%` |
+|---|---:|---:|---:|---:|
+| `tessel_m4 (u8)` | `9.225` | **`11.812`** | `15.230` | `17.418` |
+| `FAISS HNSW16 Flat (f32)` | `13.964` | `16.243` | `21.830` | `25.388` |
+| `FAISS HNSW16 SQ8` | `9.173` | `11.523` | `15.314` | `17.192` |
+
+- **Takeaway:** At `90%` `Recall@10`, `tessel_m4 (u8)` (`11.81 µs/q`; fastest observed row `≥ 90%` achieved `90.46%` at `12.356 µs/q`) used ~27% less time per query than full-precision `FAISS HNSW16 Flat (f32)` (`16.24 µs/q`), and tracked closely with `FAISS HNSW16 SQ8` (`11.52 µs/q`, `15.31 µs/q` at `93.5%`, `17.19 µs/q` at `95%`)—a gap small relative to pass-to-pass variation.
+- **Methodology caveats:** Treat this 50k sweep as exploratory—the same `500`-query set was used to select and report the best settings across `312` Tessel vs. `20` FAISS configs, and neither build times nor single-query `p50`/`p95` tail latencies were recorded. Because this sweep uses batch-average timing on `EPYC 9V45`, do not compare raw `µs` against the single-query `200k` or `1M` sections above.
+
+---
+
+## 6. Internal Ablations & Engineering Notes (`ed9b1cb`)
 
 Run `51494813670` on **`Intel(R) Xeon(R) 6973P-C`** (2 vCPUs, **AVX-512F / BW / VNNI**, **`480 MiB` L3**), `rustc 1.100.1`, `hnswlib 0.8.0`, brute force `f32` `p50 = 3,796.3 µs`, end-to-end wall time `228.0 s`.
 
@@ -148,7 +172,7 @@ Run `51494813670` on **`Intel(R) Xeon(R) 6973P-C`** (2 vCPUs, **AVX-512F / BW / 
 
 ---
 
-## 6. Honest Limitations, Caveats & Excluded Baselines
+## 7. Honest Limitations, Caveats & Excluded Baselines
 
 ### Limitations of `tessel_m4`
 1. **Per-dim `u8` (SQ8) recall ceiling:** Without an `f32` rerank pass, `tessel_m4 (u8)` tops out around `0.9678` on SIFT-1M and `0.9736` on SIFT-200k. For `0.98–0.995+` recall, use `f32`-backed `ScaNN` or `hnswlib` (or `tessel_m4 (f32)` if build speed matters).
@@ -166,7 +190,7 @@ The following configurations ran in the `200k` shootout CSV (`benchmarks/data/ru
 
 ---
 
-## 7. Reproducibility
+## 8. Reproducibility
 
 Regenerate both figures and every table in this document offline from the stored CSVs:
 

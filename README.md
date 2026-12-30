@@ -1,3 +1,5 @@
+![tessel_m4 — Vector search on a single CPU thread.](docs/assets/cover.webp)
+
 # tessel (`tessel-rs`)
 
 [![CI](https://github.com/HarshVz/tessel-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/HarshVz/tessel-rs/actions/workflows/ci.yml)
@@ -15,7 +17,7 @@ A fast, compact vector search index written in Rust—with native **Python**, **
 
 ![SIFT-1M Single-Threaded Shootout](docs/assets/sift_1m_rivals.png)
 
-> Full SIFT-1M, SIFT-200k, SIMD microbenchmarks, methodology, and honest trade-offs are documented in [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md).
+> Full SIFT-1M, SIFT-200k, SIFT-50k, SIMD microbenchmarks, methodology, and honest trade-offs are documented in [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md).
 
 ---
 
@@ -116,7 +118,7 @@ Every index is stored in one flat `.tssl` file ([spec](docs/FORMAT.md)):
 
 ## Benchmarks & Trade-Offs
 
-Summary of single-threaded SIFT-1M (`1M × 128D`, pure DRAM) results—see [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md) for SIFT-200k, ablations, hardware details, and raw CSVs:
+### SIFT-1M (`1M × 128D`, pure DRAM, single-threaded)
 
 | Target `R@10` | `tessel (u8)` | `FAISS IVF-SQ8` | `FAISS HNSW-SQ8` | `ScaNN AH+reorder` | `hnswlib (f32)` |
 |---:|---:|---:|---:|---:|---:|
@@ -124,6 +126,17 @@ Summary of single-threaded SIFT-1M (`1M × 128D`, pure DRAM) results—see [**`d
 | **`0.950`** | `189.0 µs` (**`34.3`** QPS/MB) | `323.4 µs` (`22.4`) | `165.3 µs` (`22.2`) | `93.4 µs` (`18.4`) | `127.4 µs` (`11.9`) |
 | **Serialized Size** | **`154.1 MB`** (`134.3` at `rep=0`) | `138.1 MB` | `272.3 MB` | `582.2 MB` | `660.5 MB` |
 | **1M Build Time** | **`62.8 s`** (full 1M) | `50.0 s` (262k sample) | `367.4 s` | `49.3 s` (250k sample) | `362.3 s` |
+
+### SIFT-50k (`50k × 128D`, `AMD EPYC 9V45`, single-threaded batch µs/q)
+
+Independent sweep using `tessel-rs 0.1.3` vs. `faiss-cpu 1.16.1` (median of 5 shuffled 500-query batch passes ÷ 500):
+
+| Target `R@10` | `tessel (u8)` | `FAISS HNSW16 Flat (f32)` | `FAISS HNSW16 SQ8` |
+|---:|---:|---:|---:|
+| **`0.900`** | **`11.8 µs`** | `16.2 µs` | `11.5 µs` |
+| **`0.950`** | **`17.4 µs`** | `25.4 µs` | `17.2 µs` |
+
+At 90% Recall@10, `tessel (u8)` takes ~27% less time per query than full-precision `FAISS HNSW16 Flat` and stays within ~0.3 µs of `FAISS HNSW16 SQ8`. *(Exploratory sweep on a different CPU and batch timing convention—never compare raw `µs` across tables. See [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md) for full 50k/200k/1M tables, methodology, and caveats.)*
 
 **When to choose something else:**
 - Need `> 0.97` peak recall with lowest latency? Use `f32`-backed `ScaNN`, `hnswlib`, or `tessel (f32)` (quantized `u8` caps around `0.968` on SIFT-1M).
