@@ -6,6 +6,7 @@
 [![PyPI](https://img.shields.io/pypi/v/tessel-rs.svg)](https://pypi.org/project/tessel-rs/)
 [![npm](https://img.shields.io/npm/v/tessel-rs.svg)](https://www.npmjs.com/package/tessel-rs)
 [![crates.io](https://img.shields.io/crates/v/tessel-rs.svg)](https://crates.io/crates/tessel-rs)
+[![Paper](https://img.shields.io/badge/paper-PDF-b31b1b.svg)](docs/tessel-m4-paper.pdf)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A fast, compact vector search index written in Rust—with native **Python**, **JavaScript/WASM**, and **Rust** packages that share a single portable `.tssl` file format.
@@ -17,7 +18,7 @@ A fast, compact vector search index written in Rust—with native **Python**, **
 
 ![SIFT-1M Single-Threaded Shootout](docs/assets/sift_1m_rivals.png)
 
-> Full SIFT-1M, SIFT-200k, SIFT-50k, SIMD microbenchmarks, methodology, and honest trade-offs are documented in [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md).
+> Read the [**Tessel M4 Preprint (PDF)**](docs/tessel-m4-paper.pdf), or explore the full SIFT-1M, SIFT-200k, SIFT-50k results, SIMD microbenchmarks, methodology, and honest trade-offs in [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md).
 
 ---
 
@@ -155,7 +156,7 @@ At 90% Recall@10, `tessel (u8)` takes ~27% less time per query than full-precisi
 │   └── js/                         # Node & Web WASM package (`npm install tessel-rs`)
 ├── examples/                       # quickstart.py & quickstart.mjs
 ├── benchmarks/                     # Raw SIFT CSVs & chart plotting script
-├── docs/                           # FORMAT.md, BENCHMARKS.md, and benchmark charts
+├── docs/                           # tessel-m4-paper.pdf, FORMAT.md, BENCHMARKS.md, and assets
 ├── .github/workflows/              # ci.yml & release.yml
 └── Dockerfile.dev                  # All-in-one Rust + Python + WASM/Node dev container
 ```
