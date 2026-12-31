@@ -6,7 +6,7 @@
 [![PyPI](https://img.shields.io/pypi/v/tessel-rs.svg)](https://pypi.org/project/tessel-rs/)
 [![npm](https://img.shields.io/npm/v/tessel-rs.svg)](https://www.npmjs.com/package/tessel-rs)
 [![crates.io](https://img.shields.io/crates/v/tessel-rs.svg)](https://crates.io/crates/tessel-rs)
-[![Paper](https://img.shields.io/badge/paper-PDF-b31b1b.svg)](docs/tessel-m4-paper.pdf)
+[![Paper](https://img.shields.io/badge/paper-PDF-b31b1b.svg)](docs/papers/tessel-m4-paper.pdf)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A fast, compact vector search index written in Rust—with native **Python**, **JavaScript/WASM**, and **Rust** packages that share a single portable `.tssl` file format.
@@ -18,7 +18,7 @@ A fast, compact vector search index written in Rust—with native **Python**, **
 
 ![SIFT-1M Single-Threaded Shootout](docs/assets/sift_1m_rivals.png)
 
-> Read the [**Tessel M4 Preprint (PDF)**](docs/tessel-m4-paper.pdf), or explore the full SIFT-1M, SIFT-200k, SIFT-50k results, SIMD microbenchmarks, methodology, and honest trade-offs in [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md).
+> Read the [**Tessel M4 Technical Paper (PDF)**](docs/papers/tessel-m4-paper.pdf) or the [**Full M1–M4 Study (PDF)**](docs/papers/tessel-technical-paper.pdf), and explore full SIFT-1M, SIFT-200k, SIFT-50k results, methodology, and honest trade-offs in [**`docs/BENCHMARKS.md`**](docs/BENCHMARKS.md).
 
 ---
 
@@ -145,6 +145,19 @@ At 90% Recall@10, `tessel (u8)` takes ~27% less time per query than full-precisi
 
 ---
 
+## Papers & Reproducibility Proofs
+
+Every benchmark number, table, and chart is backed by compiled technical reports, raw CSVs, benchmark runners, and SHA-256 checksums:
+
+| Artifact | Path | Description |
+|---|---|---|
+| **M4 Technical Report** | [`docs/papers/tessel-m4-paper.pdf`](docs/papers/tessel-m4-paper.pdf) | Standalone 8-page paper on `tessel_m4` design, SIMD kernels, SIFT-200k/1M shootouts, and replication ablations. |
+| **Full M1–M4 Evolution Report** | [`docs/papers/tessel-technical-paper.pdf`](docs/papers/tessel-technical-paper.pdf) | 9-page study tracing M1 → M4 (including early Python/NumPy negative results and full Rust evaluations). |
+| **Raw Benchmark CSVs & Runners** | [`benchmarks/`](benchmarks/README.md) | Raw CSVs (`runs_1m_rivals.csv`, `runs_200k_rivals.csv`, `runs_200k_compare.csv`, `phase1_runs.csv`) and benchmark harness scripts. |
+| **Integrity Checksums** | [`docs/papers/MANIFEST_SHA256.txt`](docs/papers/MANIFEST_SHA256.txt) | SHA-256 manifest verifying all PDFs, figures, CSVs, and benchmark scripts (`sha256sum -c docs/papers/MANIFEST_SHA256.txt`). |
+
+---
+
 ## Repository Layout
 
 ```text
@@ -155,8 +168,8 @@ At 90% Recall@10, `tessel (u8)` takes ~27% less time per query than full-precisi
 │   ├── python/                     # Python/NumPy package (`pip install tessel-rs` -> `import tessel`)
 │   └── js/                         # Node & Web WASM package (`npm install tessel-rs`)
 ├── examples/                       # quickstart.py & quickstart.mjs
-├── benchmarks/                     # Raw SIFT CSVs & chart plotting script
-├── docs/                           # tessel-m4-paper.pdf, FORMAT.md, BENCHMARKS.md, and assets
+├── benchmarks/                     # Raw CSVs, benchmark harnesses (`scripts/`), and chart plotter
+├── docs/                           # FORMAT.md, BENCHMARKS.md, assets/, and papers/ (PDFs + proofs)
 ├── .github/workflows/              # ci.yml & release.yml
 └── Dockerfile.dev                  # All-in-one Rust + Python + WASM/Node dev container
 ```
