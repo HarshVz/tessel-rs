@@ -28,11 +28,11 @@ All numbers in this report are generated directly from the single-threaded bench
 
 ---
 
-## 3. SIFT-1M Shootout (Pure DRAM, AVX2-Only — `36c9aa0`)
+## 3. SIFT-1M Shootout (Pure DRAM, AVX2-Only)
 
 | Property | Value |
 |---|---|
-| GitHub Actions Run | `51519127232` (branch `bench/1m-rivals`, commit `36c9aa0`) |
+| Execution Environment | GitHub Actions Linux runner (single-threaded) |
 | CPU / SIMD | `AMD EPYC 7763 64-Core Processor` (2 vCPUs), **AVX2-only** (no AVX-512) |
 | L3 Cache | `32 MiB` (`≈ 33.6 MB`) — **all engines spill to DRAM** |
 | Toolchain & Versions | `rustc 1.100.1`, `Python 3.12.16`, `numpy 2.5.5`, `faiss-cpu 1.16.1`, `hnswlib 0.8.0`, `scann 1.4.2` |
@@ -80,11 +80,11 @@ All numbers in this report are generated directly from the single-threaded bench
 
 ---
 
-## 4. SIFT-200k Shootout (L3 Cache Crossover, AVX-512 — `5f02006`)
+## 4. SIFT-200k Shootout (L3 Cache Crossover, AVX-512)
 
 | Property | Value |
 |---|---|
-| GitHub Actions Run | `51511114203` (branch `bench/200k-rivals`, commit `5f02006`) |
+| Execution Environment | GitHub Actions Linux runner (single-threaded) |
 | CPU / SIMD | `AMD EPYC 9V74 80-Core Processor` (2 vCPUs), **AVX-512F / BW / VNNI** |
 | L3 Cache | `32 MiB` (`≈ 33.6 MB`) — `tessel_m4 (u8)` and `FAISS IVF-SQ8` fit; others spill |
 | Toolchain & Versions | `rustc 1.100.1`, `Python 3.12.16`, `numpy 2.5.5`, `faiss-cpu 1.16.1`, `hnswlib 0.8.0`, `usearch 2.26.6`, `scann 1.4.2` |
@@ -144,9 +144,9 @@ Because `tessel_m4 (u8)` fits inside the `32 MiB` L3 cache (`31.23 MB`), it is *
 
 ---
 
-## 6. Internal Ablations & Engineering Notes (`ed9b1cb`)
+## 6. Internal Ablations & Engineering Notes
 
-Run `51494813670` on **`Intel(R) Xeon(R) 6973P-C`** (2 vCPUs, **AVX-512F / BW / VNNI**, **`480 MiB` L3**), `rustc 1.100.1`, `hnswlib 0.8.0`, brute force `f32` `p50 = 3,796.3 µs`, end-to-end wall time `228.0 s`.
+Measured on **`Intel(R) Xeon(R) 6973P-C`** (2 vCPUs, **AVX-512F / BW / VNNI**, **`480 MiB` L3**), `rustc 1.100.1`, `hnswlib 0.8.0`, brute force `f32` `p50 = 3,796.3 µs`, end-to-end wall time `228.0 s`.
 
 - **SIMD Kernel Microbench (`20,000 × 128D`):**
   - `dot_f32_scalar`: `35.26 ns/vec`

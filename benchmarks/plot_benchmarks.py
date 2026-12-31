@@ -364,7 +364,7 @@ def print_tables(df: pd.DataFrame, title: str, order: list[str], gates: list[flo
 
 def print_compare_summary(path: Path) -> None:
     df = pd.read_csv(path)
-    print("\n==================== Internal Ablations (ed9b1cb, Xeon 6973P-C, 480 MiB L3) ====================")
+    print("\n==================== Internal Ablations (Xeon 6973P-C, 480 MiB L3) ====================")
     for grid in ("32x32", "32x48", "32x64"):
         sub = df[(df["engine"] == "tessel_m4") & (df["config"].str.startswith(grid + ","))]
         if not sub.empty:
@@ -400,7 +400,7 @@ def main() -> None:
     make_4panel(
         df_1m,
         title="SIFT-1M Single-Threaded Shootout (1,000,000 × 128D, Pure DRAM)",
-        subtitle="AMD EPYC 7763 · AVX2-only · 32 MiB L3 (all engines spill to DRAM) · L2-normalized IP · tessel single-q vs. C++ rivals batched · commit 36c9aa0",
+        subtitle="AMD EPYC 7763 · AVX2-only · 32 MiB L3 (all engines spill to DRAM) · L2-normalized IP · tessel single-q vs. C++ rivals batched",
         out_path=OUT_DIR / "sift_1m_rivals.png",
         order=order_1m,
         l3_mib=32.0,
@@ -427,7 +427,7 @@ def main() -> None:
     make_4panel(
         df_200k,
         title="SIFT-200k Single-Threaded Shootout (200,000 × 128D, 32 MiB L3 Crossover)",
-        subtitle="AMD EPYC 9V74 · AVX-512 · 32 MiB L3 (tessel u8 & FAISS IVF-SQ8 fit in L3; others spill) · tessel single-q vs. C++ rivals batched · commit 5f02006",
+        subtitle="AMD EPYC 9V74 · AVX-512 · 32 MiB L3 (tessel u8 & FAISS IVF-SQ8 fit in L3; others spill) · tessel single-q vs. C++ rivals batched",
         out_path=OUT_DIR / "sift_200k_rivals.png",
         order=order_200k,
         l3_mib=32.0,
@@ -444,8 +444,8 @@ def main() -> None:
         xlim_r=(0.82, 1.002),
     )
 
-    print_tables(df_1m, "SIFT-1M (36c9aa0)", order_1m, [0.85, 0.90, 0.935, 0.95, 0.965])
-    print_tables(df_200k, "SIFT-200k (5f02006)", order_200k, [0.85, 0.90, 0.935, 0.95, 0.97])
+    print_tables(df_1m, "SIFT-1M", order_1m, [0.85, 0.90, 0.935, 0.95, 0.965])
+    print_tables(df_200k, "SIFT-200k", order_200k, [0.85, 0.90, 0.935, 0.95, 0.97])
 
     # Median p95/p50 tail ratios for honest caveats
     for name, d in (("1M", df_1m), ("200k", df_200k)):

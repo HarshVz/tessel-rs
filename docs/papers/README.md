@@ -23,3 +23,11 @@ From the repository root:
 ```bash
 sha256sum -c docs/papers/MANIFEST_SHA256.txt
 ```
+
+## Public Reproduction Note
+
+The LaTeX build scripts (`scripts/plot_paper_pdf.py`, `scripts/generate_paper_tables.py`, `scripts/generate_m4_paper_assets.py`) and historical benchmark CI workflows (`bench-*.yml`) cited in Section 9 of the PDFs are archived separately to keep this repository focused. Readers can regenerate the public SIFT-1M and SIFT-200k charts and interpolated tables offline from `benchmarks/data/*.csv` using:
+
+```bash
+python3 benchmarks/plot_benchmarks.py
+```
