@@ -1,6 +1,6 @@
 {
   "name": "tessel-rs",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Fast, compact WebAssembly vector search index (tessel M4 — 2-level spherical pyramid + cross-parent seam graph).",
   "type": "module",
   "license": "MIT",
@@ -47,9 +47,10 @@
     "pkg-web/"
   ],
   "scripts": {
-    "build:node": "wasm-pack build --target nodejs --out-dir pkg-node --release",
-    "build:web": "wasm-pack build --target web --out-dir pkg-web --release",
+    "build:node": "wasm-pack build --target nodejs --out-dir pkg-node --release && node -e \"require('node:fs').rmSync('pkg-node/.gitignore', { force: true })\"",
+    "build:web": "wasm-pack build --target web --out-dir pkg-web --release && node -e \"require('node:fs').rmSync('pkg-web/.gitignore', { force: true })\"",
     "build": "npm run build:node && npm run build:web",
-    "test": "node --test tests/tessel.test.mjs"
+    "test": "node --test tests/tessel.test.mjs",
+    "verify:pack": "node tests/pack-smoke.mjs"
   }
 }

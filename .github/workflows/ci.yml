@@ -86,7 +86,9 @@ jobs:
           python -m pip install --upgrade pip "maturin>=1.7,<2.0" "numpy>=1.26"
       - name: Build Node & Web WASM bundles
         working-directory: bindings/js
-        run: npm run build
+        run: |
+          npm run build
+          npm run verify:pack
       - name: Build Python wheel & generate cross-language parity fixture
         run: |
           maturin build --manifest-path bindings/python/Cargo.toml --release --out dist
